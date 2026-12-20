@@ -29,6 +29,7 @@ npx vite build
 - Inspect all current field data in the `Field data` view.
 - Copy a dynamically generated visual-language extraction system prompt in the `VL prompt` view.
 - Paste visual extraction JSON and convert it into a prompt preview in the `Import JSON` view.
+- Use VL extraction presets for `Core face + hair`, `Portrait style`, `Lighting/rendering`, or full character extraction.
 - Copy generated JSON, prompts, and field data.
 
 ## Long-Term Target
@@ -81,6 +82,14 @@ Later, the app should include a visual-language task that analyzes an uploaded i
 
 The visual-language system prompt should not be hand-maintained separately. It should eventually be generated from the same canonical field registry used by the generator, parser, prompt builder, and field data view.
 
+The extraction and prompt-generation model should stay layered:
+
+- `core face + hair`: objective morphology, skin/aging detail, hair, grooming, and facial hair
+- `portrait style`: presence, gaze, expression detail, pose, framing, and casting style such as clean, raw editorial, cool fashion, or beauty fashion
+- `lighting and rendering`: background style, studio lighting setup, and rendering/skin-detail direction
+
+All three layers must be importable from VLM JSON and usable for prompt generation, while still remaining separately controllable later.
+
 Target flow:
 
 1. User uploads or selects an image.
@@ -120,11 +129,9 @@ Target flow:
 
 ## Near-Term Engineering Targets
 
-1. Create a canonical visual field registry.
-2. Generate the `Field data` view from that registry.
-3. Generate the visual-language extraction system prompt from that registry.
-4. Add a JSON parser/validator/normalizer for imported extraction output.
-5. Split `phrases.ts` into domain-specific phrase maps.
-6. Normalize remaining legacy aliases such as `medium`/`medium_size` and old eye-shape values.
-7. Add a character browser view with filters once records/images exist.
-8. Add variant generation from an existing character with controlled slight deviations.
+1. Move the current in-app field registry into a canonical `src/schema` module.
+2. Keep `Field data`, VL prompt presets, parser/normalizer, filters, generator, and prompt output attached to that registry.
+3. Split `phrases.ts` into domain-specific phrase maps or attach prompt labels to the registry.
+4. Normalize remaining legacy aliases such as `medium`/`medium_size` and old eye-shape values.
+5. Add a character browser view with filters once records/images exist.
+6. Add variant generation from an existing character with controlled slight deviations.

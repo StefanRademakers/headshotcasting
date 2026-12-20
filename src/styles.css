@@ -279,6 +279,26 @@ dd {
   align-items: end;
 }
 
+.moduleToggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.checkboxLabel {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.checkboxLabel input {
+  width: auto;
+}
+
 .largeOutput {
   min-height: 420px;
   font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;

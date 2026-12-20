@@ -16,54 +16,235 @@ const campaignContext: Record<CampaignType, string> = {
   local_business: "local business campaign portrait"
 };
 
-const baldHairStates = new Set(["clean_shaved_bald", "closely_shaved_balding"]);
+const fieldPhrases: Record<string, Record<string, string>> = {
+  skin_tone: {
+    very_light: "very light skin tone",
+    light: "light skin tone",
+    light_olive: "light olive skin tone",
+    medium: "medium skin tone",
+    medium_olive: "medium olive skin tone",
+    medium_brown: "medium brown skin tone",
+    dark_brown: "dark brown skin tone",
+    deep_brown: "deep brown skin tone",
+    very_deep_brown: "very deep brown skin tone"
+  },
+  hair_color: {
+    black: "black",
+    dark_brown: "dark brown",
+    brown: "brown",
+    light_brown: "light brown",
+    dark_blonde: "dark blonde",
+    blonde: "blonde",
+    red_hair: "red",
+    gray: "gray",
+    white: "white",
+    dyed_color: "subtly dyed"
+  },
+  eye_color: {
+    blue: "blue eyes",
+    green: "green eyes",
+    hazel: "hazel eyes",
+    brown: "brown eyes",
+    brown_eyes: "brown eyes",
+    gray: "gray eyes",
+    gray_eyes: "gray eyes"
+  },
+  hair_length: {
+    shaved: "shaved",
+    buzz_cut: "buzz-cut",
+    short: "short",
+    medium: "medium-length",
+    shoulder_length: "shoulder-length",
+    long: "long",
+    very_long: "very long"
+  },
+  face_shape: {
+    oval: "oval face",
+    round: "round face",
+    square: "square face",
+    rectangular: "rectangular face",
+    heart_shaped: "heart-shaped face",
+    diamond: "diamond-shaped face",
+    long: "long face",
+    broad: "broad face"
+  }
+};
 
-export function buildHeadshotPrompt(person: GeneratedPerson): string {
+type PromptBuildOptions = {
+  includeOnlyFields?: Set<string>;
+};
+
+function fieldPhrase(field: string, value: string) {
+  return fieldPhrases[field]?.[value] ?? phrase(value);
+}
+
+function includeField(options: PromptBuildOptions | undefined, field: string) {
+  return !options?.includeOnlyFields || options.includeOnlyFields.has(field);
+}
+
+function phraseIfIncluded(options: PromptBuildOptions | undefined, field: string, value: string, useFieldPhrase = false) {
+  if (!includeField(options, field)) return "";
+  return useFieldPhrase ? fieldPhrase(field, value) : phrase(value);
+}
+
+function sentenceFromParts(prefix: string, parts: string[]) {
+  const visibleParts = parts.filter(Boolean);
+  return visibleParts.length ? `${prefix}${commaList(visibleParts)}.` : "";
+}
+
+export function buildHeadshotPrompt(person: GeneratedPerson, options?: PromptBuildOptions): string {
   const v = person.visual;
   const genderWord = phrase(person.gender_presentation);
   const vibe = commaList(person.casting.personality_vibe);
-  const eyewearSentence = v.eyewear !== "no_eyewear"
+
+  const portraitDirectionSentence = sentenceFromParts("Portrait direction: ", [
+    phraseIfIncluded(options, "casting_style", v.casting_style),
+    phraseIfIncluded(options, "presence_vibe", v.presence_vibe),
+    phraseIfIncluded(options, "portrait_framing", v.portrait_framing),
+    phraseIfIncluded(options, "gaze_intensity", v.gaze_intensity),
+    phraseIfIncluded(options, "mouth_expression_detail", v.mouth_expression_detail),
+    phraseIfIncluded(options, "brow_expression_detail", v.brow_expression_detail)
+  ]);
+  const skinFaceSentence = sentenceFromParts("The person has ", [
+    phraseIfIncluded(options, "skin_tone", v.skin_tone, true),
+    phraseIfIncluded(options, "skin_undertone", v.skin_undertone),
+    phraseIfIncluded(options, "skin_texture", v.skin_texture),
+    phraseIfIncluded(options, "face_shape", v.face_shape, true),
+    phraseIfIncluded(options, "head_shape", v.head_shape)
+  ]);
+  const eyeBrowSentence = sentenceFromParts("Eye and brow identity: ", [
+    phraseIfIncluded(options, "eye_color", v.eye_color, true),
+    phraseIfIncluded(options, "eye_shape", v.eye_shape),
+    phraseIfIncluded(options, "eye_size", v.eye_size),
+    phraseIfIncluded(options, "eye_spacing", v.eye_spacing),
+    phraseIfIncluded(options, "canthal_tilt", v.canthal_tilt),
+    phraseIfIncluded(options, "eyelid_type", v.eyelid_type),
+    phraseIfIncluded(options, "under_eye_detail", v.under_eye_detail),
+    phraseIfIncluded(options, "eyebrow_style", v.eyebrow_style),
+    phraseIfIncluded(options, "eyebrow_thickness", v.eyebrow_thickness),
+    phraseIfIncluded(options, "eyebrow_arch", v.eyebrow_arch),
+    phraseIfIncluded(options, "eyebrow_length", v.eyebrow_length),
+    phraseIfIncluded(options, "eyebrow_separation", v.eyebrow_separation),
+    phraseIfIncluded(options, "eyebrow_density", v.eyebrow_density),
+    phraseIfIncluded(options, "eyebrow_position", v.eyebrow_position),
+    phraseIfIncluded(options, "brow_ridge_prominence", v.brow_ridge_prominence)
+  ]);
+  const noseMouthSentence = sentenceFromParts("Nose and mouth structure: ", [
+    phraseIfIncluded(options, "nose_size", v.nose_size),
+    phraseIfIncluded(options, "nose_length", v.nose_length),
+    phraseIfIncluded(options, "nose_profile", v.nose_profile),
+    phraseIfIncluded(options, "nose_bridge_width", v.nose_bridge_width),
+    phraseIfIncluded(options, "nose_tip_shape", v.nose_tip_shape),
+    phraseIfIncluded(options, "nostril_width", v.nostril_width),
+    phraseIfIncluded(options, "nostril_visibility", v.nostril_visibility),
+    phraseIfIncluded(options, "mouth_width", v.mouth_width),
+    phraseIfIncluded(options, "mouth_shape", v.mouth_shape),
+    phraseIfIncluded(options, "lip_fullness", v.lip_fullness),
+    phraseIfIncluded(options, "upper_lip_fullness", v.upper_lip_fullness),
+    phraseIfIncluded(options, "lower_lip_fullness", v.lower_lip_fullness),
+    phraseIfIncluded(options, "upper_to_lower_lip_ratio", v.upper_to_lower_lip_ratio),
+    phraseIfIncluded(options, "lip_projection", v.lip_projection),
+    phraseIfIncluded(options, "cupid_bow_definition", v.cupid_bow_definition),
+    phraseIfIncluded(options, "philtrum_length", v.philtrum_length)
+  ]);
+  const facialStructureSentence = sentenceFromParts("Facial structure: ", [
+    phraseIfIncluded(options, "facial_fullness", v.facial_fullness),
+    phraseIfIncluded(options, "cheek_fullness", v.cheek_fullness),
+    phraseIfIncluded(options, "cheekbone_height", v.cheekbone_height),
+    phraseIfIncluded(options, "cheekbone_width", v.cheekbone_width),
+    phraseIfIncluded(options, "cheekbone_prominence", v.cheekbone_prominence),
+    phraseIfIncluded(options, "jaw_shape", v.jaw_shape),
+    phraseIfIncluded(options, "jaw_width", v.jaw_width),
+    phraseIfIncluded(options, "jaw_angle", v.jaw_angle),
+    phraseIfIncluded(options, "jaw_definition", v.jaw_definition),
+    phraseIfIncluded(options, "mandible_prominence", v.mandible_prominence),
+    phraseIfIncluded(options, "chin_shape", v.chin_shape),
+    phraseIfIncluded(options, "forehead_height", v.forehead_height),
+    phraseIfIncluded(options, "freckle_pattern", v.freckle_pattern),
+    phraseIfIncluded(options, "facial_asymmetry", v.facial_asymmetry)
+  ]);
+  const visibleBuildSentence = sentenceFromParts("Visible build: ", [
+    phraseIfIncluded(options, "visible_body_build", v.visible_body_build),
+    phraseIfIncluded(options, "neck_width", v.neck_width),
+    phraseIfIncluded(options, "shoulder_frame", v.shoulder_frame)
+  ]);
+  const agingSentence = sentenceFromParts("Aging and realism: ", [
+    phraseIfIncluded(options, "pore_visibility", v.pore_visibility),
+    includeField(options, "wrinkle_level") ? `${phrase(v.wrinkle_level)} wrinkles` : "",
+    includeField(options, "crow_feet") ? `${phrase(v.crow_feet)} crow's feet` : "",
+    includeField(options, "nasolabial_folds") ? `${phrase(v.nasolabial_folds)} nasolabial folds` : ""
+  ]);
+  const poseExpressionSentence = sentenceFromParts("Pose and expression: ", [
+    phraseIfIncluded(options, "expression", v.expression),
+    phraseIfIncluded(options, "gaze_direction", v.gaze_direction),
+    phraseIfIncluded(options, "head_pose", v.head_pose)
+  ]);
+  const hairSentence = sentenceFromParts("Hair: ", [
+    phraseIfIncluded(options, "hair_color", v.hair_color, true),
+    phraseIfIncluded(options, "hair_type", v.hair_type),
+    phraseIfIncluded(options, "hair_length", v.hair_length, true),
+    phraseIfIncluded(options, "hairstyle", v.hairstyle),
+    phraseIfIncluded(options, "hair_parting", v.hair_parting),
+    phraseIfIncluded(options, "hair_finish", v.hair_finish),
+    phraseIfIncluded(options, "hairline", v.hairline)
+  ]);
+  const hairStructureSentence = sentenceFromParts("Hair structure: ", [
+    phraseIfIncluded(options, "hair_volume", v.hair_volume),
+    phraseIfIncluded(options, "hair_arrangement", v.hair_arrangement)
+  ]);
+  const facialHairSentence = includeField(options, "facial_hair")
+    ? `Facial hair: ${phrase(v.facial_hair)}.`
+    : "";
+  const eyewearSentence = includeField(options, "eyewear") && v.eyewear !== "no_eyewear"
     ? `Eyewear: ${phrase(v.eyewear)}.`
     : "";
-  const piercingSentence = v.piercings.length > 0
+  const piercingSentence = includeField(options, "piercings") && v.piercings.length > 0
     ? `Accessories and adornment: ${commaList(v.piercings.map(phrase))}.`
     : "";
-  const jewelrySentence = v.jewelry.length > 0
+  const jewelrySentence = includeField(options, "jewelry") && v.jewelry.length > 0
     ? `Visible jewelry: ${commaList(v.jewelry.map(phrase))}.`
     : "";
-  const tattooSentence = v.tattoos.length > 0
+  const tattooSentence = includeField(options, "tattoos") && v.tattoos.length > 0
     ? `Visible tattoos: ${commaList(v.tattoos.map(phrase))}.`
     : "";
-  const scarSentence = v.visible_scars.length > 0
+  const scarSentence = includeField(options, "visible_scars") && v.visible_scars.length > 0
     ? `Visible scar detail: ${commaList(v.visible_scars.map(phrase))}.`
     : "";
-  const culturalStylingSentence = v.cultural_styling.length > 0
+  const culturalStylingSentence = includeField(options, "cultural_styling") && v.cultural_styling.length > 0
     ? `Styling cues: ${commaList(v.cultural_styling.map(phrase))}.`
     : "";
-  const distinctiveSentence = v.distinctive_features.length > 0
+  const distinctiveSentence = includeField(options, "distinctive_features") && v.distinctive_features.length > 0
     ? `Distinctive details: ${commaList(v.distinctive_features.map(phrase))}.`
     : "";
-  const hairDetailBits = [
-    v.hair_parting !== "parting_not_visible" ? phrase(v.hair_parting) : "",
-    v.hair_finish !== "finish_not_emphasized" ? phrase(v.hair_finish) : "",
-    phrase(v.hairline)
+  const photographyStyleParts = [
+    phraseIfIncluded(options, "background_style", v.background_style),
+    phraseIfIncluded(options, "lighting_style", v.lighting_style),
+    phraseIfIncluded(options, "rendering_style", v.rendering_style)
   ].filter(Boolean);
-  const hairSentence = baldHairStates.has(v.hairline)
-    ? `Hair: ${phrase(v.hairstyle)}, with ${phrase(v.hairline)}.`
-    : `Hair: ${phrase(v.hair_color)} ${phrase(v.hair_type)} hair, worn in ${phrase(v.hairstyle)}, with ${commaList(hairDetailBits)}.`;
+  const photographySentence = `Photography and rendering: ${[
+    ...photographyStyleParts,
+    "realistic 85mm portrait lens",
+    "shallow depth of field",
+    "high-resolution facial detail",
+    "natural skin texture",
+    "realistic eyes",
+    "subtle imperfections",
+    "no glamour retouching"
+  ].join(", ")}.`;
 
   return [
     `Photorealistic professional headshot of a ${person.age}-year-old ${person.country_of_origin} ${genderWord}.`,
-    `Portrait direction: ${phrase(v.casting_style)}, ${phrase(v.presence_vibe)}, ${phrase(v.portrait_framing)}, ${phrase(v.gaze_intensity)}, ${phrase(v.mouth_expression_detail)}, and ${phrase(v.brow_expression_detail)}.`,
-    `The person has ${phrase(v.skin_tone)} with ${phrase(v.skin_undertone)}, ${phrase(v.skin_texture)}, ${phrase(v.face_shape)}, and ${phrase(v.head_shape)}.`,
-    `Eye and brow identity: ${phrase(v.eye_color)} ${phrase(v.eye_shape)}, ${phrase(v.eye_size)}, ${phrase(v.eye_spacing)}, ${phrase(v.canthal_tilt)}, with ${phrase(v.eyelid_type)}, ${phrase(v.under_eye_detail)}, ${phrase(v.eyebrow_style)}, ${phrase(v.eyebrow_density)}, ${phrase(v.eyebrow_position)}, and ${phrase(v.brow_ridge_prominence)}.`,
-    `Nose and mouth structure: a ${phrase(v.nose_size)} ${phrase(v.nose_length)} ${phrase(v.nose_profile)} with ${phrase(v.nose_bridge_width)}, ${phrase(v.nose_tip_shape)}, ${phrase(v.nostril_width)}, and ${phrase(v.nostril_visibility)}; ${phrase(v.mouth_width)}, ${phrase(v.mouth_shape)}, ${phrase(v.lip_fullness)}, ${phrase(v.cupid_bow_definition)}, and ${phrase(v.philtrum_length)}.`,
-    `Facial structure: ${phrase(v.facial_fullness)}, ${phrase(v.cheek_fullness)}, ${phrase(v.cheekbone_height)}, ${phrase(v.cheekbone_prominence)}, a ${phrase(v.jaw_shape)}, ${phrase(v.chin_shape)}, ${phrase(v.forehead_height)}, ${phrase(v.freckle_pattern)}, and ${phrase(v.facial_asymmetry)}.`,
-    `Visible build: ${phrase(v.visible_body_build)}, ${phrase(v.neck_width)}, and ${phrase(v.shoulder_frame)} as seen in a close portrait.`,
-    `Aging and realism: ${phrase(v.pore_visibility)}, ${phrase(v.wrinkle_level)} wrinkles, ${phrase(v.crow_feet)} crow’s feet, and ${phrase(v.nasolabial_folds)} nasolabial folds.`,
-    `Pose and expression: ${phrase(v.expression)}, ${phrase(v.gaze_direction)}, and ${phrase(v.head_pose)}.`,
+    portraitDirectionSentence,
+    skinFaceSentence,
+    eyeBrowSentence,
+    noseMouthSentence,
+    facialStructureSentence,
+    visibleBuildSentence,
+    agingSentence,
+    poseExpressionSentence,
     hairSentence,
-    `Facial hair: ${phrase(v.facial_hair)}.`,
+    hairStructureSentence,
+    facialHairSentence,
     eyewearSentence,
     piercingSentence,
     jewelrySentence,
@@ -72,7 +253,7 @@ export function buildHeadshotPrompt(person: GeneratedPerson): string {
     culturalStylingSentence,
     distinctiveSentence,
     `Expression and casting: ${vibe} presence, ${campaignContext[person.casting.campaign_type]}, grounded everyday realism, not a fashion-model caricature.`,
-    `Photography: clean neutral studio background, soft natural studio lighting, realistic 85mm portrait lens, shallow depth of field, high-resolution facial detail, natural skin texture, realistic eyes, subtle imperfections, no glamour retouching.`
+    photographySentence
   ].filter(Boolean).join(" ");
 }
 

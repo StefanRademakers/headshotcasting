@@ -345,6 +345,28 @@ export const hairstyleProfiles: Array<{
     preferredFinishes: ["natural_body_and_movement"]
   },
   {
+    id: "straight_back_cornrows",
+    label: "Straight-back cornrows",
+    weight: 0.035,
+    compatibleLengths: ["short", "medium", "shoulder_length", "long"],
+    compatibleHairTypes: ["curly", "coily", "kinky_coily"],
+    compatiblePresentations: ["female_presenting", "male_presenting", "androgynous", "non_binary_presenting"],
+    presentationCoding: "neutral_coded",
+    partingVisible: false,
+    preferredFinishes: ["smooth_polished_finish", "natural_body_and_movement"]
+  },
+  {
+    id: "cornrows_pulled_back",
+    label: "Cornrows pulled back",
+    weight: 0.03,
+    compatibleLengths: ["medium", "shoulder_length", "long"],
+    compatibleHairTypes: ["curly", "coily", "kinky_coily"],
+    compatiblePresentations: ["female_presenting", "male_presenting", "androgynous", "non_binary_presenting"],
+    presentationCoding: "neutral_coded",
+    partingVisible: false,
+    preferredFinishes: ["smooth_polished_finish", "natural_body_and_movement"]
+  },
+  {
     id: "defined_natural_curl_shape",
     label: "Defined natural curl shape",
     weight: 0.06,
@@ -763,6 +785,34 @@ export const eyebrowDensity = {
   very_full_brows: 0.16
 };
 
+export const eyebrowThickness = {
+  very_thin_eyebrows: 0.04,
+  thin_eyebrows: 0.12,
+  medium_thickness_eyebrows: 0.42,
+  thick_eyebrows: 0.30,
+  very_thick_eyebrows: 0.12
+};
+
+export const eyebrowArch = {
+  flat_brow_arch: 0.18,
+  slight_brow_arch: 0.30,
+  moderate_brow_arch: 0.34,
+  high_brow_arch: 0.12,
+  angular_brow_arch: 0.06
+};
+
+export const eyebrowLength = {
+  short_eyebrows: 0.10,
+  medium_length_eyebrows: 0.62,
+  long_eyebrows: 0.28
+};
+
+export const eyebrowSeparation = {
+  close_set_eyebrows: 0.14,
+  balanced_eyebrow_separation: 0.70,
+  wide_set_eyebrows: 0.16
+};
+
 export const eyebrowPosition = {
   low_set_brows: 0.20,
   balanced_brow_position: 0.58,
@@ -844,9 +894,39 @@ export const castingStyles = {
   natural_lifestyle_casting: 0.22,
   raw_editorial_casting: 0.14,
   cool_fashion_casting: 0.12,
+  beauty_fashion_casting: 0.08,
   office_professional_casting: 0.12,
-  character_extra_casting: 0.08,
+  character_extra_casting: 0.04,
   premium_minimal_casting: 0.04
+};
+
+export const backgroundStyles = {
+  plain_white_studio_background: 0.26,
+  neutral_gray_studio_background: 0.28,
+  warm_off_white_studio_background: 0.14,
+  simple_wall_background: 0.12,
+  subtle_textured_studio_backdrop: 0.10,
+  clean_office_background: 0.06,
+  minimal_editorial_background: 0.04
+};
+
+export const lightingStyles = {
+  soft_even_studio_lighting: 0.30,
+  clean_three_point_studio_lighting: 0.18,
+  soft_front_key_light: 0.18,
+  diffused_overhead_front_light: 0.12,
+  natural_window_light: 0.10,
+  editorial_soft_shadow_lighting: 0.08,
+  beauty_softbox_lighting: 0.04
+};
+
+export const renderingStyles = {
+  realistic_casting_headshot_rendering: 0.34,
+  natural_skin_detail_rendering: 0.26,
+  raw_editorial_portrait_rendering: 0.14,
+  polished_commercial_portrait_rendering: 0.12,
+  beauty_campaign_skin_rendering: 0.08,
+  minimal_premium_portrait_rendering: 0.06
 };
 
 export const gazeDirectionWeights = {
@@ -887,6 +967,13 @@ export const cheekboneProminence = {
   prominent_cheekbones: 0.14
 };
 
+export const cheekboneWidths = {
+  narrow_cheekbones: 0.16,
+  medium_width_cheekbones: 0.50,
+  wide_cheekbones: 0.26,
+  very_wide_cheekbones: 0.08
+};
+
 export const facialFullness = {
   gaunt_face: 0.03,
   lean_face: 0.10,
@@ -914,6 +1001,35 @@ export const jawShapes = {
   angular_jaw: 0.16,
   narrow_jaw: 0.10,
   broad_jaw: 0.06
+};
+
+export const jawWidths = {
+  very_narrow_jaw_width: 0.06,
+  narrow_jaw_width: 0.16,
+  medium_jaw_width: 0.48,
+  wide_jaw_width: 0.22,
+  very_wide_jaw_width: 0.08
+};
+
+export const jawAngles = {
+  soft_jaw_angle: 0.26,
+  moderate_jaw_angle: 0.42,
+  sharp_jaw_angle: 0.24,
+  very_sharp_jaw_angle: 0.08
+};
+
+export const jawDefinition = {
+  softly_defined_jaw: 0.32,
+  defined_jaw: 0.38,
+  strongly_defined_jaw: 0.22,
+  extremely_defined_jaw: 0.08
+};
+
+export const mandibleProminence = {
+  subtle_mandible_prominence: 0.34,
+  moderate_mandible_prominence: 0.40,
+  prominent_mandible: 0.20,
+  very_prominent_mandible: 0.06
 };
 
 export const noseBridgeWidths = {
@@ -966,6 +1082,36 @@ export const mouthShapes = {
   full_rounded_mouth: 0.18,
   asymmetrical_mouth_shape: 0.08,
   downturned_resting_mouth: 0.04
+};
+
+export const upperLipFullness = {
+  very_thin_upper_lip: 0.06,
+  thin_upper_lip: 0.22,
+  medium_upper_lip: 0.44,
+  full_upper_lip: 0.22,
+  very_full_upper_lip: 0.06
+};
+
+export const lowerLipFullness = {
+  very_thin_lower_lip: 0.03,
+  thin_lower_lip: 0.14,
+  medium_lower_lip: 0.42,
+  full_lower_lip: 0.30,
+  very_full_lower_lip: 0.11
+};
+
+export const lipProjection = {
+  flat_lip_projection: 0.12,
+  subtle_lip_projection: 0.34,
+  moderate_lip_projection: 0.36,
+  pronounced_lip_projection: 0.14,
+  very_pronounced_lip_projection: 0.04
+};
+
+export const upperToLowerLipRatio = {
+  upper_lip_thinner: 0.48,
+  balanced_lip_ratio: 0.38,
+  upper_lip_fuller: 0.14
 };
 
 export const cupidBowDefinition = {
@@ -1021,6 +1167,27 @@ export const frecklePatterns = {
   sun_touched_freckles: 0.08,
   scattered_face_freckles: 0.06,
   dense_freckles_across_face: 0.04
+};
+
+export const hairVolume = {
+  very_low_hair_volume: 0.08,
+  low_hair_volume: 0.16,
+  medium_hair_volume: 0.42,
+  high_hair_volume: 0.24,
+  very_high_hair_volume: 0.10
+};
+
+export const hairArrangement = {
+  loose_hair_arrangement: 0.36,
+  cropped_hair_arrangement: 0.18,
+  slicked_back_arrangement: 0.08,
+  ponytail_arrangement: 0.08,
+  bun_arrangement: 0.07,
+  braided_arrangement: 0.07,
+  cornrows_arrangement: 0.04,
+  twists_arrangement: 0.04,
+  locs_arrangement: 0.05,
+  shaved_hair_arrangement: 0.03
 };
 
 export const professionByCampaign: Record<CampaignType, string[]> = {

@@ -1,5 +1,5 @@
 import type { AgeGroup, CampaignType, GeneratedPerson, RegionProfileId, RegionVisualProfile, VisualProfile, WeightedMap } from "../types";
-import { ageGroups, browExpressionDetails, browRidgeProminence, canthalTilts, castingStyles, cheekboneHeights, cheekboneProminence, cheekFullness, chinShapes, culturalStylingProfiles, cupidBowDefinition, distinctiveFeatureProfiles, eyebrowDensity, eyebrowPosition, eyebrowStyles, expressionWeights, eyeShapes, eyeSizes, eyeSpacing, eyewearProfiles, facialAsymmetryWeights, facialFullness, foreheadHeights, frecklePatterns, gazeDirectionWeights, gazeIntensity, genderPresentations, hairFinishes, hairLengthProfiles, hairLengths, hairPartings, hairlineProfiles, hairstyleProfiles, headPoseWeights, jewelryProfiles, jawShapes, mouthExpressionDetails, mouthShapes, mouthWidths, neckWidths, noseBridgeWidths, noseLengths, noseTipShapes, nostrilVisibility, nostrilWidths, philtrumLengths, piercingProfiles, portraitFraming, presenceVibes, professionByCampaign, shoulderFrames, socioeconomicWeights, tattooProfiles, underEyeDetails, urbanRuralWeights, visibleBodyBuild, visibleScarProfiles } from "../data/options";
+import { ageGroups, backgroundStyles, browExpressionDetails, browRidgeProminence, canthalTilts, castingStyles, cheekboneHeights, cheekboneProminence, cheekboneWidths, cheekFullness, chinShapes, culturalStylingProfiles, cupidBowDefinition, distinctiveFeatureProfiles, eyebrowArch, eyebrowDensity, eyebrowLength, eyebrowPosition, eyebrowSeparation, eyebrowStyles, eyebrowThickness, expressionWeights, eyeShapes, eyeSizes, eyeSpacing, eyewearProfiles, facialAsymmetryWeights, facialFullness, foreheadHeights, frecklePatterns, gazeDirectionWeights, gazeIntensity, genderPresentations, hairArrangement, hairFinishes, hairLengthProfiles, hairLengths, hairPartings, hairVolume, hairlineProfiles, hairstyleProfiles, headPoseWeights, jewelryProfiles, jawAngles, jawDefinition, jawShapes, jawWidths, lightingStyles, lipProjection, lowerLipFullness, mandibleProminence, mouthExpressionDetails, mouthShapes, mouthWidths, neckWidths, noseBridgeWidths, noseLengths, noseTipShapes, nostrilVisibility, nostrilWidths, philtrumLengths, piercingProfiles, portraitFraming, presenceVibes, professionByCampaign, renderingStyles, shoulderFrames, socioeconomicWeights, tattooProfiles, underEyeDetails, upperLipFullness, upperToLowerLipRatio, urbanRuralWeights, visibleBodyBuild, visibleScarProfiles } from "../data/options";
 import { regionProfiles } from "../data/regions";
 import { buildHeadshotPrompt, buildNegativePrompt } from "./promptBuilder";
 import { pickFromWeightedMap, pickRandom, pickWeighted, randomInt } from "./random";
@@ -665,9 +665,15 @@ function generateVisual(
     skin_undertone: pickFromWeightedMap(region.skinUndertoneWeights),
     skin_texture: aging.pore_visibility,
     eyebrow_style: hairPresentation.eyebrow_style,
+    eyebrow_thickness: pickFromWeightedMap(eyebrowThickness),
+    eyebrow_arch: pickFromWeightedMap(eyebrowArch),
+    eyebrow_length: pickFromWeightedMap(eyebrowLength),
+    eyebrow_separation: pickFromWeightedMap(eyebrowSeparation),
     hair_color: hairPresentation.hair_color,
     hair_type: hairPresentation.hair_type,
     hair_length: hairPresentation.hair_length,
+    hair_volume: pickFromWeightedMap(hairVolume),
+    hair_arrangement: pickFromWeightedMap(hairArrangement),
     hairstyle: hairPresentation.hairstyle,
     hairstyle_presentation: hairPresentation.hairstyle_presentation,
     hair_parting: hairPresentation.hair_parting,
@@ -695,6 +701,9 @@ function generateVisual(
     brow_expression_detail: pickFromWeightedMap(browExpressionDetails),
     portrait_framing: pickFromWeightedMap(portraitFraming),
     casting_style: pickFromWeightedMap(castingStyles),
+    background_style: pickFromWeightedMap(backgroundStyles),
+    lighting_style: pickFromWeightedMap(lightingStyles),
+    rendering_style: pickFromWeightedMap(renderingStyles),
     gaze_direction: pickFromWeightedMap(gazeDirectionWeights),
     head_pose: pickFromWeightedMap(headPoseWeights),
     eyelid_type: pickFromWeightedMap(region.eyelidTypeWeights),
@@ -709,6 +718,10 @@ function generateVisual(
     nostril_width: pickFromWeightedMap(nostrilWidths),
     nostril_visibility: pickFromWeightedMap(nostrilVisibility),
     lip_fullness: pickFromWeightedMap(region.lipFullnessWeights),
+    upper_lip_fullness: pickFromWeightedMap(upperLipFullness),
+    lower_lip_fullness: pickFromWeightedMap(lowerLipFullness),
+    lip_projection: pickFromWeightedMap(lipProjection),
+    upper_to_lower_lip_ratio: pickFromWeightedMap(upperToLowerLipRatio),
     mouth_width: pickFromWeightedMap(mouthWidths),
     mouth_shape: pickFromWeightedMap(mouthShapes),
     cupid_bow_definition: pickFromWeightedMap(cupidBowDefinition),
@@ -718,7 +731,12 @@ function generateVisual(
     cheek_fullness: pickFromWeightedMap(cheekFullness),
     cheekbone_height: pickFromWeightedMap(cheekboneHeights),
     cheekbone_prominence: pickFromWeightedMap(cheekboneProminence),
+    cheekbone_width: pickFromWeightedMap(cheekboneWidths),
     jaw_shape: pickFromWeightedMap(jawShapes),
+    jaw_width: pickFromWeightedMap(jawWidths),
+    jaw_angle: pickFromWeightedMap(jawAngles),
+    jaw_definition: pickFromWeightedMap(jawDefinition),
+    mandible_prominence: pickFromWeightedMap(mandibleProminence),
     chin_shape: pickFromWeightedMap(chinShapes),
     forehead_height: pickFromWeightedMap(foreheadHeights),
     neck_width: pickFromWeightedMap(neckWidths),

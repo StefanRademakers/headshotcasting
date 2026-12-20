@@ -60,6 +60,9 @@ type ImportDraft = {
   warnings: string[];
 };
 
+type VlmModule = "image_quality" | "hair_grooming" | "portrait_direction" | "lighting_rendering" | "visible_details";
+type VlmPreset = "core_face_hair" | "portrait_style" | "lighting_rendering" | "full_character";
+
 const unique = (values: string[]) => Array.from(new Set(values)).sort();
 const mapKeys = (map: Record<string, number>) => Object.keys(map);
 const profileIds = (profiles: Array<{ id: string }>) => profiles.map(profile => profile.id);
@@ -67,6 +70,11 @@ const nestedMapKeys = (maps: Record<string, Record<string, number>>) =>
   unique(Object.values(maps).flatMap(map => Object.keys(map)));
 const regionMapKeys = (selector: (region: (typeof regionProfiles)[number]) => Record<string, number>) =>
   unique(regionProfiles.flatMap(region => Object.keys(selector(region))));
+const canonicalEyeColorValue = (value: string) => {
+  if (value === "brown") return "brown_eyes";
+  if (value === "gray") return "gray_eyes";
+  return value;
+};
 
 const agingTextureValues = [
   "none",
@@ -134,7 +142,7 @@ const dataGroups: DataGroup[] = [
       { field: "head_shape", values: regionMapKeys(region => region.headShapeWeights), source: "regionProfiles.*.headShapeWeights" },
       { field: "skin_tone", values: regionMapKeys(region => region.skinToneWeights), source: "regionProfiles.*.skinToneWeights" },
       { field: "skin_undertone", values: regionMapKeys(region => region.skinUndertoneWeights), source: "regionProfiles.*.skinUndertoneWeights" },
-      { field: "eye_color", values: regionMapKeys(region => region.eyeColorWeights), source: "regionProfiles.*.eyeColorWeights" },
+      { field: "eye_color", values: unique(regionMapKeys(region => region.eyeColorWeights).map(canonicalEyeColorValue)), source: "regionProfiles.*.eyeColorWeights" },
       { field: "eye_shape", values: mapKeys(optionData.eyeShapes), source: "eyeShapes" },
       { field: "eye_size", values: mapKeys(optionData.eyeSizes), source: "eyeSizes" },
       { field: "eye_spacing", values: mapKeys(optionData.eyeSpacing), source: "eyeSpacing" },
@@ -142,6 +150,10 @@ const dataGroups: DataGroup[] = [
       { field: "under_eye_detail", values: mapKeys(optionData.underEyeDetails), source: "underEyeDetails" },
       { field: "eyelid_type", values: regionMapKeys(region => region.eyelidTypeWeights), source: "regionProfiles.*.eyelidTypeWeights" },
       { field: "eyebrow_style", values: mapKeys(optionData.eyebrowStyles), source: "eyebrowStyles" },
+      { field: "eyebrow_thickness", values: mapKeys(optionData.eyebrowThickness), source: "eyebrowThickness" },
+      { field: "eyebrow_arch", values: mapKeys(optionData.eyebrowArch), source: "eyebrowArch" },
+      { field: "eyebrow_length", values: mapKeys(optionData.eyebrowLength), source: "eyebrowLength" },
+      { field: "eyebrow_separation", values: mapKeys(optionData.eyebrowSeparation), source: "eyebrowSeparation" },
       { field: "eyebrow_density", values: mapKeys(optionData.eyebrowDensity), source: "eyebrowDensity" },
       { field: "eyebrow_position", values: mapKeys(optionData.eyebrowPosition), source: "eyebrowPosition" },
       { field: "brow_ridge_prominence", values: mapKeys(optionData.browRidgeProminence), source: "browRidgeProminence" },
@@ -153,6 +165,10 @@ const dataGroups: DataGroup[] = [
       { field: "nostril_width", values: mapKeys(optionData.nostrilWidths), source: "nostrilWidths" },
       { field: "nostril_visibility", values: mapKeys(optionData.nostrilVisibility), source: "nostrilVisibility" },
       { field: "lip_fullness", values: regionMapKeys(region => region.lipFullnessWeights), source: "regionProfiles.*.lipFullnessWeights" },
+      { field: "upper_lip_fullness", values: mapKeys(optionData.upperLipFullness), source: "upperLipFullness" },
+      { field: "lower_lip_fullness", values: mapKeys(optionData.lowerLipFullness), source: "lowerLipFullness" },
+      { field: "lip_projection", values: mapKeys(optionData.lipProjection), source: "lipProjection" },
+      { field: "upper_to_lower_lip_ratio", values: mapKeys(optionData.upperToLowerLipRatio), source: "upperToLowerLipRatio" },
       { field: "mouth_width", values: mapKeys(optionData.mouthWidths), source: "mouthWidths" },
       { field: "mouth_shape", values: mapKeys(optionData.mouthShapes), source: "mouthShapes" },
       { field: "cupid_bow_definition", values: mapKeys(optionData.cupidBowDefinition), source: "cupidBowDefinition" },
@@ -162,7 +178,12 @@ const dataGroups: DataGroup[] = [
       { field: "cheek_fullness", values: mapKeys(optionData.cheekFullness), source: "cheekFullness" },
       { field: "cheekbone_height", values: mapKeys(optionData.cheekboneHeights), source: "cheekboneHeights" },
       { field: "cheekbone_prominence", values: mapKeys(optionData.cheekboneProminence), source: "cheekboneProminence" },
+      { field: "cheekbone_width", values: mapKeys(optionData.cheekboneWidths), source: "cheekboneWidths" },
       { field: "jaw_shape", values: mapKeys(optionData.jawShapes), source: "jawShapes" },
+      { field: "jaw_width", values: mapKeys(optionData.jawWidths), source: "jawWidths" },
+      { field: "jaw_angle", values: mapKeys(optionData.jawAngles), source: "jawAngles" },
+      { field: "jaw_definition", values: mapKeys(optionData.jawDefinition), source: "jawDefinition" },
+      { field: "mandible_prominence", values: mapKeys(optionData.mandibleProminence), source: "mandibleProminence" },
       { field: "chin_shape", values: mapKeys(optionData.chinShapes), source: "chinShapes" },
       { field: "forehead_height", values: mapKeys(optionData.foreheadHeights), source: "foreheadHeights" },
       { field: "neck_width", values: mapKeys(optionData.neckWidths), source: "neckWidths" },
@@ -177,6 +198,8 @@ const dataGroups: DataGroup[] = [
       { field: "hair_color", values: regionMapKeys(region => region.hairColorWeights), source: "regionProfiles.*.hairColorWeights" },
       { field: "hair_type", values: regionMapKeys(region => region.hairTypeWeights), source: "regionProfiles.*.hairTypeWeights" },
       { field: "hair_length", values: mapKeys(optionData.hairLengths), source: "hairLengths / hairLengthProfiles" },
+      { field: "hair_volume", values: mapKeys(optionData.hairVolume), source: "hairVolume" },
+      { field: "hair_arrangement", values: mapKeys(optionData.hairArrangement), source: "hairArrangement" },
       { field: "hairstyle", values: profileIds(optionData.hairstyleProfiles), source: "hairstyleProfiles.id" },
       { field: "hairstyle_presentation", values: unique(optionData.hairstyleProfiles.map(style => style.presentationCoding)), source: "hairstyleProfiles.presentationCoding" },
       { field: "hair_parting", values: [...mapKeys(optionData.hairPartings), "parting_not_visible"], source: "hairPartings" },
@@ -215,6 +238,14 @@ const dataGroups: DataGroup[] = [
       { field: "gaze_direction", values: mapKeys(optionData.gazeDirectionWeights), source: "gazeDirectionWeights" },
       { field: "head_pose", values: mapKeys(optionData.headPoseWeights), source: "headPoseWeights" }
     ]
+  },
+  {
+    title: "Lighting and rendering",
+    fields: [
+      { field: "background_style", values: mapKeys(optionData.backgroundStyles), source: "backgroundStyles" },
+      { field: "lighting_style", values: mapKeys(optionData.lightingStyles), source: "lightingStyles" },
+      { field: "rendering_style", values: mapKeys(optionData.renderingStyles), source: "renderingStyles" }
+    ]
   }
 ];
 
@@ -235,9 +266,15 @@ const visualFieldNames = new Set([
   "skin_undertone",
   "skin_texture",
   "eyebrow_style",
+  "eyebrow_thickness",
+  "eyebrow_arch",
+  "eyebrow_length",
+  "eyebrow_separation",
   "hair_color",
   "hair_type",
   "hair_length",
+  "hair_volume",
+  "hair_arrangement",
   "hairstyle",
   "hairstyle_presentation",
   "hair_parting",
@@ -279,6 +316,10 @@ const visualFieldNames = new Set([
   "nostril_width",
   "nostril_visibility",
   "lip_fullness",
+  "upper_lip_fullness",
+  "lower_lip_fullness",
+  "lip_projection",
+  "upper_to_lower_lip_ratio",
   "mouth_width",
   "mouth_shape",
   "cupid_bow_definition",
@@ -288,7 +329,12 @@ const visualFieldNames = new Set([
   "cheek_fullness",
   "cheekbone_height",
   "cheekbone_prominence",
+  "cheekbone_width",
   "jaw_shape",
+  "jaw_width",
+  "jaw_angle",
+  "jaw_definition",
+  "mandible_prominence",
   "chin_shape",
   "forehead_height",
   "neck_width",
@@ -297,7 +343,10 @@ const visualFieldNames = new Set([
   "wrinkle_level",
   "crow_feet",
   "nasolabial_folds",
-  "pore_visibility"
+  "pore_visibility",
+  "background_style",
+  "lighting_style",
+  "rendering_style"
 ]);
 
 const arrayVisualFields = new Set([
@@ -321,10 +370,30 @@ const fieldAliases: Record<string, Record<string, string>> = {
   },
   eye_color: {
     brown: "brown_eyes",
+    dark_brown: "brown_eyes",
+    dark_brown_eyes: "brown_eyes",
+    light_brown: "brown_eyes",
+    light_brown_eyes: "brown_eyes",
     gray: "gray_eyes"
   },
   nose_size: {
     medium: "medium_size"
+  },
+  mouth_shape: {
+    slight_mouth_corner_asymmetry: "asymmetrical_mouth_shape"
+  },
+  hairstyle: {
+    cornrows: "straight_back_cornrows",
+    straight_back_cornrows: "straight_back_cornrows",
+    cornrows_pulled_back: "cornrows_pulled_back",
+    braided_rows: "straight_back_cornrows",
+    tight_braids: "straight_back_cornrows"
+  },
+  hair_arrangement: {
+    cornrows: "cornrows_arrangement",
+    cornrowed: "cornrows_arrangement",
+    braids: "braided_arrangement",
+    braided: "braided_arrangement"
   }
 };
 
@@ -341,46 +410,138 @@ const imageQualityFields: DataField[] = [
   { field: "occlusion_level", values: ["minimal_occlusion", "partial_occlusion", "heavy_occlusion"] }
 ];
 
+const portraitDirectionFields = new Set([
+  "expression",
+  "presence_vibe",
+  "gaze_intensity",
+  "mouth_expression_detail",
+  "brow_expression_detail",
+  "portrait_framing",
+  "casting_style",
+  "gaze_direction",
+  "head_pose"
+]);
+
+const agingSkinFieldNames = new Set([
+  "skin_texture",
+  "wrinkle_level",
+  "crow_feet",
+  "nasolabial_folds",
+  "pore_visibility"
+]);
+
+const vlmPresetOptions: Array<{ id: VlmPreset; label: string; description: string; modules: VlmModule[] }> = [
+  {
+    id: "core_face_hair",
+    label: "Core face + hair",
+    description: "Facial morphology, age/presentation, skin aging, and hair/grooming.",
+    modules: ["hair_grooming"]
+  },
+  {
+    id: "portrait_style",
+    label: "Portrait style",
+    description: "Presence, gaze, expression details, pose, and framing.",
+    modules: ["portrait_direction"]
+  },
+  {
+    id: "lighting_rendering",
+    label: "Lighting/rendering",
+    description: "Background, studio light, rendering style, plus image quality.",
+    modules: ["image_quality", "lighting_rendering"]
+  },
+  {
+    id: "full_character",
+    label: "Full character",
+    description: "Everything needed for full import into prompt generation.",
+    modules: ["image_quality", "hair_grooming", "portrait_direction", "lighting_rendering", "visible_details"]
+  }
+];
+
 function valuesWithUnknown(values: string[]) {
   return JSON.stringify([...values, "unknown"]);
 }
 
-function buildExtractionTemplate() {
+function getFieldsForVlmModules(modules: Set<VlmModule>) {
+  const visualMorphology = dataGroups.find(group => group.title === "Visual morphology")?.fields ?? [];
+  const agingAndSkin = dataGroups.find(group => group.title === "Aging, expression and pose")?.fields
+    .filter(field => agingSkinFieldNames.has(field.field) || modules.has("portrait_direction") && portraitDirectionFields.has(field.field))
+    ?? [];
+
+  return {
+    visualMorphology,
+    agingAndSkin,
+    hairAndGrooming: modules.has("hair_grooming")
+      ? dataGroups.find(group => group.title === "Hair and grooming")?.fields ?? []
+      : [],
+    visibleDetails: modules.has("visible_details")
+      ? dataGroups.find(group => group.title === "Visible details and styling")?.fields ?? []
+      : [],
+    lightingRendering: modules.has("lighting_rendering")
+      ? dataGroups.find(group => group.title === "Lighting and rendering")?.fields ?? []
+      : []
+  };
+}
+
+function buildExtractionTemplate(modules: Set<VlmModule>) {
   const fieldEntry = `{"value":"unknown","confidence":0.0}`;
   const section = (fields: DataField[]) => Object.fromEntries(fields.map(field => [field.field, JSON.parse(fieldEntry)]));
+  const fields = getFieldsForVlmModules(modules);
+  const template: Record<string, unknown> = {
+    schema_version: "character_visual_extraction_v1"
+  };
 
-  return JSON.stringify({
-    schema_version: "character_visual_extraction_v1",
-    image_quality: {
+  if (modules.has("image_quality")) {
+    template.image_quality = {
       face_visibility: { value: "unknown", confidence: 0.0 },
       lighting_quality: { value: "unknown", confidence: 0.0 },
       occlusion_level: { value: "unknown", confidence: 0.0 },
       overall_extraction_confidence: 0.0
-    },
-    filter_fields: {
-      apparent_age_years: { value: "unknown", confidence: 0.0 },
-      apparent_age_group: { value: "unknown", confidence: 0.0 },
-      gender_presentation: { value: "unknown", confidence: 0.0 },
-      region_profile: { value: "unknown", confidence: 0.0, source: "not_inferred_from_image" },
-      country_of_origin: { value: "unknown", confidence: 0.0, source: "not_inferred_from_image" }
-    },
-    facial_morphology: section(dataGroups.find(group => group.title === "Visual morphology")?.fields ?? []),
-    hair_and_grooming: section(dataGroups.find(group => group.title === "Hair and grooming")?.fields ?? []),
-    aging_and_skin_detail: section(dataGroups.find(group => group.title === "Aging, expression and pose")?.fields ?? []),
-    visible_details: section(dataGroups.find(group => group.title === "Visible details and styling")?.fields ?? []),
-    notes: {
-      non_sensitive_visible_summary: "",
-      uncertainty_notes: []
-    }
-  }, null, 2);
+    };
+  }
+
+  template.filter_fields = {
+    apparent_age_years: { value: "unknown", confidence: 0.0 },
+    apparent_age_group: { value: "unknown", confidence: 0.0 },
+    gender_presentation: { value: "unknown", confidence: 0.0 },
+    region_profile: { value: "unknown", confidence: 0.0, source: "not_inferred_from_image" },
+    country_of_origin: { value: "unknown", confidence: 0.0, source: "not_inferred_from_image" }
+  };
+  template.facial_morphology = section(fields.visualMorphology);
+  template.aging_and_skin_detail = section(fields.agingAndSkin);
+
+  if (modules.has("hair_grooming")) {
+    template.hair_and_grooming = section(fields.hairAndGrooming);
+  }
+
+  if (modules.has("visible_details")) {
+    template.visible_details = section(fields.visibleDetails);
+  }
+
+  if (modules.has("lighting_rendering")) {
+    template.lighting_and_rendering = section(fields.lightingRendering);
+  }
+
+  template.notes = {
+    non_sensitive_visible_summary: "",
+    uncertainty_notes: []
+  };
+
+  return JSON.stringify(template, null, 2);
 }
 
-function buildVlmSystemPrompt() {
-  const visualGroups = dataGroups.filter(group => group.title !== "Identity and casting");
+function buildVlmSystemPrompt(modules: Set<VlmModule>) {
+  const fields = getFieldsForVlmModules(modules);
+  const visualGroups = [
+    { title: "Core facial morphology", fields: fields.visualMorphology },
+    { title: modules.has("portrait_direction") ? "Aging, skin and portrait direction" : "Aging and skin detail", fields: fields.agingAndSkin },
+    ...(modules.has("hair_grooming") ? [{ title: "Hair and grooming", fields: fields.hairAndGrooming }] : []),
+    ...(modules.has("visible_details") ? [{ title: "Visible details", fields: fields.visibleDetails }] : []),
+    ...(modules.has("lighting_rendering") ? [{ title: "Lighting and rendering", fields: fields.lightingRendering }] : [])
+  ];
   const enumLines = [
-    "image_quality:",
-    ...imageQualityFields.map(field => `${field.field}: ${valuesWithUnknown(field.values)}`),
-    "",
+    ...(modules.has("image_quality")
+      ? ["image_quality:", ...imageQualityFields.map(field => `${field.field}: ${valuesWithUnknown(field.values)}`), ""]
+      : []),
     "filter_fields:",
     `apparent_age_years: number from 0 to 100 or "unknown"`,
     `apparent_age_group: ${valuesWithUnknown(optionData.ageGroups.map(group => group.id))}`,
@@ -407,11 +568,17 @@ function buildVlmSystemPrompt() {
     "Do not infer origin or region profile from facial appearance. Only use explicit metadata if it is provided separately; otherwise return unknown.",
     "",
     "Prefer unknown over guessing. Never invent labels. Use only the enum values listed below.",
+    "Do not fill fields just to make the JSON look complete. If a field is not visually clear, return unknown with low confidence; the app will omit unknown fields from prompt generation.",
     "Every extracted field must include {\"value\": one allowed enum value, number, or \"unknown\", \"confidence\": number from 0.0 to 1.0}.",
     "",
     "For apparent age, estimate visible apparent age only, not real age. Return both apparent_age_years and apparent_age_group.",
     "For gender_presentation, use only visible presentation cues such as grooming, hairstyle, facial hair, clothing, and styling.",
     "For fields that are not clearly visible, return unknown and low confidence.",
+    "Use the full range of each enum. Do not default to medium, balanced, subtle, average, or softly-defined when a feature is visibly strong.",
+    "Clearly pronounced features such as very thick eyebrows, very full lips, a very sharp jaw angle, an extremely defined jawline, very wide cheekbones, or very high hair volume must receive the corresponding strong or extreme label.",
+    "Evaluate each feature independently. A person may simultaneously have a narrow face, wide cheekbones, a very sharp jaw angle, very full lips, and very thick eyebrows. Do not force features into one generalized face type.",
+    "Skin tone and eye color are identity-critical visual fields. Match the visible image as closely as the enum allows; do not lighten skin tone, shift brown eyes to hazel/green, or infer eye color from lighting reflections.",
+    "For hair, preserve the exact visible structure. If hair is braided close to the scalp in rows, use cornrows-specific values such as straight_back_cornrows, cornrows_pulled_back, and cornrows_arrangement instead of loose, long, bob, or generic braided hair.",
     "",
     "Confidence rules:",
     "0.90-1.00: clearly visible and unambiguous",
@@ -423,11 +590,9 @@ function buildVlmSystemPrompt() {
     "Allowed enum values:",
     enumLines,
     "Return JSON in exactly this structure:",
-    buildExtractionTemplate()
+    buildExtractionTemplate(modules)
   ].join("\n");
 }
-
-const vlmSystemPrompt = buildVlmSystemPrompt();
 
 function isImportedField(value: unknown): value is ImportedField {
   return Boolean(value) && typeof value === "object" && "value" in value;
@@ -548,7 +713,7 @@ function parseLooseJson(input: string): { parsed: ImportedExtraction; warnings: 
 
 function normalizeImportedValue(field: string, value: unknown): string | undefined {
   if (typeof value !== "string" && typeof value !== "number") return undefined;
-  const rawValue = String(value);
+  const rawValue = String(value).trim().toLowerCase().replace(/[\s-]+/g, "_");
   if (rawValue === "unknown") return undefined;
   if (emptyArrayValues.has(rawValue)) return "";
   return fieldAliases[field]?.[rawValue] ?? rawValue;
@@ -575,11 +740,37 @@ function flattenImportedFields(input: ImportedExtraction) {
   return fields;
 }
 
+function buildImportVisualBase(baseVisual: VisualProfile): VisualProfile {
+  return {
+    ...baseVisual,
+    expression: "relaxed_neutral_expression",
+    presence_vibe: "natural_everyday_presence",
+    gaze_intensity: "neutral_gaze_intensity",
+    mouth_expression_detail: "neutral_closed_lips",
+    brow_expression_detail: "relaxed_brow_expression",
+    portrait_framing: "tight_headshot_framing",
+    casting_style: "clean_commercial_casting",
+    gaze_direction: "direct_camera_gaze",
+    head_pose: "straight_on_head_position",
+    background_style: "neutral_gray_studio_background",
+    lighting_style: "soft_even_studio_lighting",
+    rendering_style: "realistic_casting_headshot_rendering",
+    eyewear: "no_eyewear",
+    piercings: [],
+    jewelry: [],
+    tattoos: [],
+    visible_scars: [],
+    cultural_styling: [],
+    distinctive_features: []
+  };
+}
+
 function buildImportDraft(input: ImportedExtraction, basePerson: GeneratedPerson): ImportDraft {
-  const visual: VisualProfile = { ...basePerson.visual };
+  const visual: VisualProfile = buildImportVisualBase(basePerson.visual);
   const appliedFields: string[] = [];
   const ignoredFields: string[] = [];
   const warnings: string[] = [];
+  const appliedFieldSet = new Set<string>();
   let age = basePerson.age;
   let ageGroup = basePerson.age_group;
   let genderPresentation = basePerson.gender_presentation;
@@ -596,18 +787,21 @@ function buildImportDraft(input: ImportedExtraction, basePerson: GeneratedPerson
       }
       age = Math.max(0, Math.min(100, Math.round(parsedAge)));
       appliedFields.push(field);
+      appliedFieldSet.add(field);
       continue;
     }
 
     if (field === "apparent_age_group" && typeof normalized === "string" && optionData.ageGroups.some(group => group.id === normalized)) {
       ageGroup = normalized as AgeGroup;
       appliedFields.push(field);
+      appliedFieldSet.add(field);
       continue;
     }
 
     if (field === "gender_presentation" && typeof normalized === "string" && optionData.genderPresentations.some(group => group.id === normalized)) {
       genderPresentation = normalized as GenderPresentation;
       appliedFields.push(field);
+      appliedFieldSet.add(field);
       continue;
     }
 
@@ -629,6 +823,25 @@ function buildImportDraft(input: ImportedExtraction, basePerson: GeneratedPerson
     }
 
     appliedFields.push(field);
+    appliedFieldSet.add(field);
+  }
+
+  const cornrowHairstyles = new Set(["straight_back_cornrows", "cornrows_pulled_back"]);
+  if (visual.hair_arrangement === "cornrows_arrangement" && !cornrowHairstyles.has(visual.hairstyle)) {
+    visual.hairstyle = appliedFieldSet.has("hair_length") && ["medium", "shoulder_length", "long"].includes(visual.hair_length)
+      ? "cornrows_pulled_back"
+      : "straight_back_cornrows";
+    visual.hairstyle_presentation = "neutral_coded";
+    visual.hair_parting = "parting_not_visible";
+    visual.hair_finish = "smooth_polished_finish";
+    appliedFields.push("hairstyle:derived_from_hair_arrangement");
+  }
+
+  if (cornrowHairstyles.has(visual.hairstyle)) {
+    visual.hair_arrangement = "cornrows_arrangement";
+    visual.hairstyle_presentation = "neutral_coded";
+    visual.hair_parting = "parting_not_visible";
+    visual.hair_finish = "smooth_polished_finish";
   }
 
   const normalizedPerson: GeneratedPerson = {
@@ -686,6 +899,7 @@ export default function App() {
   const [importGender, setImportGender] = useState<GenderPresentation>("male_presenting");
   const [importCountry, setImportCountry] = useState("");
   const [importRegion, setImportRegion] = useState<RegionProfileId>("global_neutral");
+  const [vlmPreset, setVlmPreset] = useState<VlmPreset>("core_face_hair");
   const isFullyRandom = region === "random" && ageGroup === "random" && gender === "random";
 
   const person = useMemo(() => {
@@ -697,6 +911,13 @@ export default function App() {
       campaignType: campaign
     });
   }, [region, ageGroup, gender, campaign, seed]);
+
+  const activeVlmModules = useMemo(
+    () => new Set(vlmPresetOptions.find(option => option.id === vlmPreset)?.modules ?? []),
+    [vlmPreset]
+  );
+  const vlmSystemPrompt = useMemo(() => buildVlmSystemPrompt(activeVlmModules), [activeVlmModules]);
+  const activeVlmPreset = vlmPresetOptions.find(option => option.id === vlmPreset) ?? vlmPresetOptions[0];
 
   async function generatePersonList() {
     const prompts = generatePersonBatch({
@@ -768,7 +989,9 @@ export default function App() {
       current_region: regionLabel,
       cultural_background: `${country} / ${regionLabel}`
     };
-    const prompt = buildHeadshotPrompt(personForPrompt);
+    const prompt = buildHeadshotPrompt(personForPrompt, {
+      includeOnlyFields: new Set(importDraft.appliedFields.map(field => field.split(":")[0]))
+    });
 
     setImportResult({
       ...importDraft,
@@ -780,6 +1003,7 @@ export default function App() {
     });
     setImportStatus(`${importDraft.appliedFields.length} fields applied. Prompt generated.`);
   }
+
 
   const activePanelCopyText = viewMode === "profile"
     ? JSON.stringify(person, null, 2)
@@ -965,6 +1189,19 @@ export default function App() {
                 <h3>Visual-language system prompt</h3>
                 <CopyButton text={vlmSystemPrompt} />
               </div>
+              <label>
+                Extraction preset
+                <select value={vlmPreset} onChange={event => setVlmPreset(event.target.value as VlmPreset)}>
+                  {vlmPresetOptions.map(option => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="batchStatus">
+                {activeVlmPreset.description}
+              </p>
               <textarea className="largeOutput" value={vlmSystemPrompt} readOnly />
             </div>
           ) : viewMode === "import_json" ? (
